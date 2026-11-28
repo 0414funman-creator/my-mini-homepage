@@ -8,7 +8,6 @@ const crypto = require("crypto");
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Render 무료 임시 저장 공간 사용
 const DATA_DIR = path.join(__dirname, "data");
 const IMAGE_DIR = path.join(DATA_DIR, "images");
 const DATA_FILE = path.join(DATA_DIR, "site-data.json");
@@ -34,7 +33,6 @@ function readData() {
     if (!fs.existsSync(DATA_FILE)) return defaultData();
 
     const data = JSON.parse(fs.readFileSync(DATA_FILE, "utf8"));
-
     if (!Array.isArray(data.photos)) data.photos = [];
 
     return data;
@@ -48,7 +46,6 @@ function saveData(data) {
   fs.writeFileSync(DATA_FILE, JSON.stringify(data, null, 2));
 }
 
-// 관리자 인증
 function requireAdmin(req, res, next) {
   const header = req.headers.authorization || "";
 
@@ -66,10 +63,7 @@ function requireAdmin(req, res, next) {
   }
 
   const separator = decoded.indexOf(":");
-
-  if (separator < 0) {
-    return res.status(401).send("인증 실패");
-  }
+  if (separator < 0) return res.status(401).send("인증 실패");
 
   const username = decoded.slice(0, separator);
   const password = decoded.slice(separator + 1);
@@ -85,11 +79,8 @@ function requireAdmin(req, res, next) {
   next();
 }
 
-// 사진 업로드 설정
-const storage = multer.memoryStorage();
-
 const upload = multer({
-  storage,
+  storage: multer.memoryStorage(),
   limits: {
     fileSize: 30 * 1024 * 1024,
     files: 30
@@ -117,18 +108,14 @@ const extensionMap = {
   "image/gif": ".gif"
 };
 
-// 업로드 파일 저장
 function saveUploadedImages(files, startIndex = 0) {
   const saved = [];
 
   files.forEach((file, i) => {
-    const extension = extensionMap[file.mimetype];
+    const ext = extensionMap[file.mimetype];
+    if (!ext) throw new Error("지원하지 않는 이미지입니다.");
 
-    if (!extension) {
-      throw new Error("지원하지 않는 이미지 형식입니다.");
-    }
-
-    const filename = crypto.randomUUID() + extension;
+    const filename = crypto.randomUUID() + ext;
 
     fs.writeFileSync(
       path.join(IMAGE_DIR, filename),
@@ -149,21 +136,42 @@ function saveUploadedImages(files, startIndex = 0) {
   return saved;
 }
 
-// 사진 파일 삭제
 function safeDeleteImage(src) {
-  if (typeof src !== "string" || !src.startsWith("/uploads/")) {
-    return;
-  }
+  if (typeof src !== "string" || !src.startsWith("/uploads/")) return;
 
   const filename = path.basename(src);
   const filePath = path.join(IMAGE_DIR, filename);
 
-  if (fs.existsSync(filePath)) {
-    fs.unlinkSync(filePath);
-  }
+  if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
 }
 
-// 간단한 방문자 업로드 제한
+function hashToken(token) {
+  return crypto.createHash("sha256").update(token).digest("hex");
+}
+
+function verifyOwner(photo, token) {
+  if (!photo || !photo.ownerTokenHash || !token) return false;
+
+  const suppliedHash = hashToken(token);
+
+  const saved = Buffer.from(photo.ownerTokenHash, "hex");
+  const supplied = Buffer.from(suppliedHash, "hex");
+
+  return saved.length === supplied.length &&
+    crypto.timingSafeEqual(saved, supplied);
+}
+
+// 공개 데이터: 편집 비밀 토큰은 절대 공개하지 않음
+app.get("/api/site-data", (req, res) => {
+  const data = readData();
+
+  res.json({
+    background: data.background,
+    photos: data.photos.map(({ ownerTokenHash, ...photo }) => photo)
+  });
+});
+
+// 방문자 업로드 제한
 const attempts = new Map();
 
 function checkUploadLimit(ip) {
@@ -172,75 +180,116 @@ function checkUploadLimit(ip) {
 
   if (previous && now - previous.time < 10 * 60 * 1000) {
     if (previous.count >= 10) return false;
-
     previous.count++;
   } else {
-    attempts.set(ip, {
-      time: now,
-      count: 1
-    });
+    attempts.set(ip, { time: now, count: 1 });
   }
 
   return true;
 }
 
-// 공개 스크랩북 데이터
-app.get("/api/site-data", (req, res) => {
-  res.json(readData());
+// 방문자 사진 업로드 + 사진별 편집 토큰 발급
+app.post("/api/upload", upload.array("photos", 30), (req, res) => {
+  const ip = req.ip || req.socket.remoteAddress || "unknown";
+
+  if (!checkUploadLimit(ip)) {
+    return res.status(429).json({
+      error: "잠시 후 다시 시도해 주세요."
+    });
+  }
+
+  const password = req.body.password || "";
+  const expected = process.env.UPLOAD_PASSWORD || "";
+
+  if (!expected || password !== expected) {
+    return res.status(403).json({
+      error: "비밀번호가 틀렸습니다."
+    });
+  }
+
+  if (!req.files || req.files.length === 0) {
+    return res.status(400).json({
+      error: "사진을 선택해 주세요."
+    });
+  }
+
+  try {
+    const data = readData();
+
+    const newPhotos = saveUploadedImages(
+      req.files,
+      data.photos.length
+    );
+
+    const editTokens = [];
+
+    newPhotos.forEach(photo => {
+      const token = crypto.randomBytes(32).toString("hex");
+
+      photo.ownerTokenHash = hashToken(token);
+
+      editTokens.push({
+        id: photo.id,
+        token
+      });
+    });
+
+    data.photos.push(...newPhotos);
+    saveData(data);
+
+    res.json({
+      success: true,
+      count: newPhotos.length,
+      editTokens
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({
+      error: "사진 저장에 실패했습니다."
+    });
+  }
 });
 
-// 방문자 사진 업로드
-app.post(
-  "/api/upload",
-  upload.array("photos", 30),
-  (req, res) => {
-    const ip = req.ip || req.socket.remoteAddress || "unknown";
+// 방문자 본인 사진 위치 및 크기 변경
+app.put("/api/visitor/layout/:id", (req, res) => {
+  const data = readData();
 
-    if (!checkUploadLimit(ip)) {
-      return res.status(429).json({
-        error: "업로드 시도가 너무 많습니다. 잠시 후 다시 시도해 주세요."
-      });
-    }
+  const photo = data.photos.find(
+    item => item.id === req.params.id
+  );
 
-    const password = req.body.password || "";
-    const expectedPassword = process.env.UPLOAD_PASSWORD || "";
-
-    if (!expectedPassword || password !== expectedPassword) {
-      return res.status(403).json({
-        error: "비밀번호가 틀렸습니다."
-      });
-    }
-
-    if (!req.files || req.files.length === 0) {
-      return res.status(400).json({
-        error: "사진을 선택해 주세요."
-      });
-    }
-
-    try {
-      const data = readData();
-
-      const newPhotos = saveUploadedImages(
-        req.files,
-        data.photos.length
-      );
-
-      data.photos.push(...newPhotos);
-      saveData(data);
-
-      res.json({
-        success: true,
-        count: newPhotos.length
-      });
-    } catch (error) {
-      console.error(error);
-
-      res.status(500).json({
-        error: "사진 저장에 실패했습니다."
-      });
-    }
+  if (!photo) {
+    return res.status(404).json({
+      error: "사진을 찾을 수 없습니다."
+    });
   }
-);
+
+  if (!verifyOwner(photo, req.body.editToken)) {
+    return res.status(403).json({
+      error: "이 사진을 수정할 권한이 없습니다."
+    });
+  }
+
+  const { x, y, width } = req.body;
+
+  if (
+    !Number.isFinite(Number(x)) ||
+    !Number.isFinite(Number(y)) ||
+    !Number.isFinite(Number(width))
+  ) {
+    return res.status(400).json({
+      error: "잘못된 위치 또는 크기입니다."
+    });
+  }
+
+  photo.x = Math.max(-100, Math.min(200, Number(x)));
+  photo.y = Math.max(-100, Math.min(200, Number(y)));
+  photo.width = Math.max(80, Math.min(1000, Number(width)));
+
+  saveData(data);
+
+  res.json({ success: true });
+});
 
 // 관리자 페이지
 app.get("/admin", requireAdmin, (req, res) => {
@@ -255,7 +304,6 @@ app.post(
   (req, res) => {
     try {
       const data = readData();
-
       const newPhotos = saveUploadedImages(
         req.files || [],
         data.photos.length
@@ -264,21 +312,15 @@ app.post(
       data.photos.push(...newPhotos);
       saveData(data);
 
-      res.json({
-        success: true,
-        photos: newPhotos
-      });
+      res.json({ success: true, photos: newPhotos });
     } catch (error) {
       console.error(error);
-
-      res.status(500).json({
-        error: "사진 업로드에 실패했습니다."
-      });
+      res.status(500).json({ error: "사진 업로드 실패" });
     }
   }
 );
 
-// 관리자 배경 이미지 업로드
+// 관리자 배경 이미지
 app.post(
   "/api/admin/background",
   requireAdmin,
@@ -306,154 +348,111 @@ app.post(
       };
 
       saveData(data);
-
       res.json({ success: true });
     } catch (error) {
-      console.error(error);
-
-      res.status(500).json({
-        error: "배경 저장에 실패했습니다."
-      });
+      res.status(500).json({ error: "배경 저장 실패" });
     }
   }
 );
 
-// 배경 색상 변경
-app.post(
-  "/api/admin/background-color",
-  requireAdmin,
-  (req, res) => {
-    const color = req.body.color;
+// 관리자 배경 색상
+app.post("/api/admin/background-color", requireAdmin, (req, res) => {
+  const color = req.body.color;
 
-    if (!/^#[0-9a-fA-F]{6}$/.test(color || "")) {
-      return res.status(400).json({
-        error: "올바른 색상 코드가 아닙니다."
-      });
-    }
-
-    const data = readData();
-
-    if (data.background.type === "image") {
-      safeDeleteImage(data.background.value);
-    }
-
-    data.background = {
-      type: "color",
-      value: color,
-      repeat: true
-    };
-
-    saveData(data);
-
-    res.json({ success: true });
+  if (!/^#[0-9a-fA-F]{6}$/.test(color || "")) {
+    return res.status(400).json({ error: "잘못된 색상입니다." });
   }
-);
 
-// 배경 초기화
-app.delete(
-  "/api/admin/background",
-  requireAdmin,
-  (req, res) => {
-    const data = readData();
+  const data = readData();
 
-    if (data.background.type === "image") {
-      safeDeleteImage(data.background.value);
-    }
-
-    data.background = {
-      type: "color",
-      value: "#e8e4df",
-      repeat: true
-    };
-
-    saveData(data);
-
-    res.json({ success: true });
+  if (data.background.type === "image") {
+    safeDeleteImage(data.background.value);
   }
-);
 
-// 사진 위치 및 크기 저장
-app.put(
-  "/api/admin/layout",
-  requireAdmin,
-  (req, res) => {
-    const photos = req.body.photos;
+  data.background = {
+    type: "color",
+    value: color,
+    repeat: true
+  };
 
-    if (!Array.isArray(photos)) {
-      return res.status(400).json({
-        error: "잘못된 데이터입니다."
-      });
-    }
+  saveData(data);
+  res.json({ success: true });
+});
 
-    const data = readData();
-    const existing = new Map(
-      data.photos.map(photo => [photo.id, photo])
-    );
+// 관리자 배경 초기화
+app.delete("/api/admin/background", requireAdmin, (req, res) => {
+  const data = readData();
 
-    for (const updated of photos) {
-      const photo = existing.get(updated.id);
+  if (data.background.type === "image") {
+    safeDeleteImage(data.background.value);
+  }
 
-      if (!photo) continue;
+  data.background = {
+    type: "color",
+    value: "#e8e4df",
+    repeat: true
+  };
 
-      for (const key of ["x", "y", "width", "rotation", "z"]) {
-        const value = Number(updated[key]);
+  saveData(data);
+  res.json({ success: true });
+});
 
-        if (Number.isFinite(value)) {
-          photo[key] = Math.max(
-            -10000,
-            Math.min(10000, value)
-          );
-        }
+// 관리자 전체 사진 위치 저장
+app.put("/api/admin/layout", requireAdmin, (req, res) => {
+  const photos = req.body.photos;
+
+  if (!Array.isArray(photos)) {
+    return res.status(400).json({ error: "잘못된 데이터입니다." });
+  }
+
+  const data = readData();
+  const existing = new Map(data.photos.map(p => [p.id, p]));
+
+  for (const updated of photos) {
+    const photo = existing.get(updated.id);
+    if (!photo) continue;
+
+    for (const key of ["x", "y", "width", "rotation", "z"]) {
+      const value = Number(updated[key]);
+
+      if (Number.isFinite(value)) {
+        photo[key] = Math.max(-10000, Math.min(10000, value));
       }
     }
-
-    saveData(data);
-
-    res.json({ success: true });
   }
-);
+
+  saveData(data);
+  res.json({ success: true });
+});
 
 // 관리자 사진 삭제
-app.delete(
-  "/api/admin/photos/:id",
-  requireAdmin,
-  (req, res) => {
-    const data = readData();
+app.delete("/api/admin/photos/:id", requireAdmin, (req, res) => {
+  const data = readData();
 
-    const photo = data.photos.find(
-      item => item.id === req.params.id
-    );
+  const photo = data.photos.find(p => p.id === req.params.id);
 
-    if (!photo) {
-      return res.status(404).json({
-        error: "사진을 찾을 수 없습니다."
-      });
-    }
-
-    safeDeleteImage(photo.src);
-
-    data.photos = data.photos.filter(
-      item => item.id !== req.params.id
-    );
-
-    saveData(data);
-
-    res.json({ success: true });
+  if (!photo) {
+    return res.status(404).json({ error: "사진을 찾을 수 없습니다." });
   }
-);
 
-// 메인 페이지
+  safeDeleteImage(photo.src);
+
+  data.photos = data.photos.filter(p => p.id !== req.params.id);
+  saveData(data);
+
+  res.json({ success: true });
+});
+
 app.get("/", (req, res) => {
   res.sendFile(path.join(__dirname, "index.html"));
 });
 
-// 오류 처리
 app.use((error, req, res, next) => {
   console.error(error);
 
   if (error instanceof multer.MulterError) {
     return res.status(400).json({
-      error: "사진 용량이 너무 크거나 업로드 제한을 초과했습니다."
+      error: "사진 용량 또는 업로드 제한을 확인해 주세요."
     });
   }
 
@@ -465,5 +464,3 @@ app.use((error, req, res, next) => {
 app.listen(PORT, () => {
   console.log("Scrapbook server running on port " + PORT);
 });
-
-
