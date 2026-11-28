@@ -32,19 +32,33 @@ const defaultSettings = {
   ]
 };
 
+const defaultSections = [
+  { id: "banner", type: "banner", title: "BANNER", content: "" },
+  { id: "about", type: "about", title: "WELCOME TO MY WORLD", content: "" },
+  { id: "gallery", type: "gallery", title: "PHOTO ARCHIVE", content: "" },
+  { id: "profile", type: "profile", title: "PROFILE", content: "" },
+  { id: "notes", type: "notes", title: "RECENT NOTES", content: "" },
+  { id: "links", type: "links", title: "LINKS", content: "" }
+];
+
 function readData() {
   try {
     const data = JSON.parse(fs.readFileSync(DATA_FILE, "utf8"));
+
     return {
       background: data.background || null,
       photos: Array.isArray(data.photos) ? data.photos : [],
-      settings: { ...defaultSettings, ...(data.settings || {}) }
+      settings: { ...defaultSettings, ...(data.settings || {}) },
+      sections: Array.isArray(data.sections)
+        ? data.sections
+        : defaultSections.map(section => ({ ...section }))
     };
   } catch {
     return {
       background: null,
       photos: [],
-      settings: { ...defaultSettings }
+      settings: { ...defaultSettings },
+      sections: defaultSections.map(section => ({ ...section }))
     };
   }
 }
@@ -111,6 +125,8 @@ app.get("/api/site-data", (req, res) => {
   res.json(readData());
 });
 
+/* 관리자 페이지 */
+
 app.get("/admin", requireAdmin, (req, res) => {
   res.send(`<!DOCTYPE html>
 <html lang="ko">
@@ -121,22 +137,34 @@ app.get("/admin", requireAdmin, (req, res) => {
 <style>
 *{box-sizing:border-box}
 body{margin:0;padding:20px;background:#21151b;color:#eee;font-family:Arial,sans-serif}
-main{max-width:800px;margin:auto}
+main{max-width:850px;margin:auto}
 h1{font-family:Georgia,serif;letter-spacing:3px;font-weight:normal}
 .panel{background:#eee5df;color:#291d22;padding:22px;margin:20px 0}
 h2{font-size:15px;font-weight:normal;letter-spacing:2px;border-bottom:1px solid #baaeb0;padding-bottom:12px}
 label{display:block;margin-top:16px;font-size:13px}
-input,textarea{display:block;width:100%;padding:11px;margin-top:7px;border:1px solid #b8a9ac;background:white;color:#241b1e;font:14px Arial}
+input,textarea,select{display:block;width:100%;padding:11px;margin-top:7px;border:1px solid #b8a9ac;background:white;color:#241b1e;font:14px Arial}
 textarea{min-height:85px;resize:vertical}
-button{background:#6d263e;color:white;border:0;padding:12px 16px;margin:12px 5px 5px 0;cursor:pointer}
+button{background:#6d263e;color:white;border:0;padding:11px 14px;margin:8px 5px 5px 0;cursor:pointer}
 button:hover{background:#8b3652}
+.danger{background:#8b3030}
+.secondary{background:#62515a}
+.section-item{background:#fff;padding:15px;margin:12px 0;border:1px solid #cbbdc0}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.section-head strong{font-size:14px}
+.section-buttons{display:flex;gap:4px;flex-wrap:wrap}
+.section-buttons button{margin:3px;padding:8px 10px}
+.small{font-size:12px;color:#76656b}
 .photos{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .photo{background:white;padding:7px}
 .photo img{width:100%;aspect-ratio:1;object-fit:cover}
 .photo button{width:100%;margin:8px 0 0}
 .status{font-size:13px;color:#6d263e}
 a{color:#eee}
-@media(max-width:500px){.photos{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:500px){
+  .photos{grid-template-columns:repeat(2,1fr)}
+  body{padding:10px}
+  .panel{padding:15px}
+}
 </style>
 </head>
 <body>
@@ -163,17 +191,47 @@ a{color:#eee}
 <textarea id="profileText"></textarea>
 
 <label>최근 게시물 (한 줄에 하나씩)</label>
-<textarea id="notes" placeholder="Personal Archive&#10;Photographs&#10;Memories"></textarea>
+<textarea id="notes"></textarea>
 
 <label>링크 (한 줄에 하나씩: 이름 | 주소)</label>
-<textarea id="links" placeholder="ABOUT ME | #about&#10;MY INSTAGRAM | https://instagram.com/"></textarea>
+<textarea id="links"></textarea>
 
 <button onclick="saveSettings()">문구 및 링크 저장</button>
 <p class="status" id="settingsStatus"></p>
 </section>
 
 <section class="panel">
-<h2>02. BACKGROUND IMAGE</h2>
+<h2>02. SECTION MANAGER</h2>
+<p class="small">홈페이지에 표시할 영역을 관리하세요. 삭제한 기본 영역은 다시 추가할 수 있습니다.</p>
+
+<div id="sectionList"></div>
+
+<h3>기본 영역 다시 추가</h3>
+<select id="restoreSection">
+<option value="">추가할 영역 선택</option>
+<option value="banner">BANNER</option>
+<option value="about">ABOUT</option>
+<option value="gallery">GALLERY</option>
+<option value="profile">PROFILE</option>
+<option value="notes">RECENT NOTES</option>
+<option value="links">LINKS</option>
+</select>
+<button onclick="restoreSection()">선택한 영역 추가</button>
+
+<h3>새로운 영역 만들기</h3>
+<label>영역 제목</label>
+<input id="customTitle" placeholder="예: MY FAVORITE">
+
+<label>영역 내용</label>
+<textarea id="customContent" placeholder="원하는 내용을 입력하세요."></textarea>
+<button onclick="addCustomSection()">새 영역 만들기</button>
+
+<button onclick="saveSections()">영역 구성 저장</button>
+<p class="status" id="sectionStatus"></p>
+</section>
+
+<section class="panel">
+<h2>03. BACKGROUND IMAGE</h2>
 <p>홈페이지 배경으로 사용할 사진을 선택하세요.</p>
 <input type="file" id="bgFile" accept="image/jpeg,image/png,image/webp">
 <button onclick="uploadBackground()">배경사진 적용</button>
@@ -182,7 +240,7 @@ a{color:#eee}
 </section>
 
 <section class="panel">
-<h2>03. PHOTO GALLERY</h2>
+<h2>04. PHOTO GALLERY</h2>
 <p>사진을 여러 장 선택해서 업로드할 수 있습니다. 한 장당 최대 8MB입니다.</p>
 <input type="file" id="photoFiles" accept="image/jpeg,image/png,image/webp" multiple>
 <button onclick="uploadPhotos()">사진 업로드</button>
@@ -195,6 +253,17 @@ a{color:#eee}
 </main>
 
 <script>
+let sections = [];
+
+const sectionNames = {
+  banner:"BANNER",
+  about:"ABOUT",
+  gallery:"GALLERY",
+  profile:"PROFILE",
+  notes:"RECENT NOTES",
+  links:"LINKS"
+};
+
 async function loadAdmin(){
   const response = await fetch("/api/site-data");
   const data = await response.json();
@@ -208,7 +277,144 @@ async function loadAdmin(){
   document.getElementById("links").value = (s.links || [])
     .map(link=>link.name+" | "+link.url).join("\\n");
 
+  sections = data.sections || [];
+  renderSections();
   loadPhotos();
+}
+
+function renderSections(){
+  const list = document.getElementById("sectionList");
+  list.innerHTML = "";
+
+  if(!sections.length){
+    list.textContent = "현재 등록된 영역이 없습니다.";
+  }
+
+  sections.forEach((section,index)=>{
+    const item = document.createElement("div");
+    item.className = "section-item";
+
+    const head = document.createElement("div");
+    head.className = "section-head";
+
+    const name = document.createElement("strong");
+    name.textContent = section.title || sectionNames[section.type] || "CUSTOM";
+
+    const buttons = document.createElement("div");
+    buttons.className = "section-buttons";
+
+    const up = document.createElement("button");
+    up.textContent = "↑";
+    up.disabled = index === 0;
+    up.onclick = ()=>moveSection(index,-1);
+
+    const down = document.createElement("button");
+    down.textContent = "↓";
+    down.disabled = index === sections.length-1;
+    down.onclick = ()=>moveSection(index,1);
+
+    const remove = document.createElement("button");
+    remove.textContent = "삭제";
+    remove.className = "danger";
+    remove.onclick = ()=>removeSection(index);
+
+    buttons.append(up,down,remove);
+    head.append(name,buttons);
+    item.append(head);
+
+    const titleLabel = document.createElement("label");
+    titleLabel.textContent = "영역 제목";
+
+    const titleInput = document.createElement("input");
+    titleInput.value = section.title || "";
+    titleInput.onchange = ()=>{section.title=titleInput.value;};
+
+    item.append(titleLabel,titleInput);
+
+    if(section.type === "custom"){
+      const contentLabel = document.createElement("label");
+      contentLabel.textContent = "영역 내용";
+
+      const contentInput = document.createElement("textarea");
+      contentInput.value = section.content || "";
+      contentInput.onchange = ()=>{section.content=contentInput.value;};
+
+      item.append(contentLabel,contentInput);
+    }
+
+    const type = document.createElement("p");
+    type.className = "small";
+    type.textContent = "종류: " + (sectionNames[section.type] || "CUSTOM");
+    item.append(type);
+
+    list.append(item);
+  });
+}
+
+function moveSection(index,direction){
+  const target = index + direction;
+  if(target < 0 || target >= sections.length)return;
+
+  const temp = sections[index];
+  sections[index] = sections[target];
+  sections[target] = temp;
+  renderSections();
+}
+
+function removeSection(index){
+  if(!confirm("이 영역을 홈페이지에서 삭제할까요?"))return;
+  sections.splice(index,1);
+  renderSections();
+}
+
+function restoreSection(){
+  const type = document.getElementById("restoreSection").value;
+  if(!type){alert("추가할 영역을 선택하세요.");return;}
+
+  if(sections.some(section=>section.type===type)){
+    alert("이미 홈페이지에 있는 영역입니다.");
+    return;
+  }
+
+  sections.push({
+    id:type,
+    type:type,
+    title:sectionNames[type],
+    content:""
+  });
+
+  document.getElementById("restoreSection").value="";
+  renderSections();
+}
+
+function addCustomSection(){
+  const title = document.getElementById("customTitle").value.trim();
+  const content = document.getElementById("customContent").value.trim();
+
+  if(!title){alert("영역 제목을 입력하세요.");return;}
+
+  sections.push({
+    id:"custom-"+Date.now(),
+    type:"custom",
+    title:title,
+    content:content
+  });
+
+  document.getElementById("customTitle").value="";
+  document.getElementById("customContent").value="";
+  renderSections();
+}
+
+async function saveSections(){
+  const response = await fetch("/api/admin/sections",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({sections}),
+    credentials:"same-origin"
+  });
+
+  document.getElementById("sectionStatus").textContent =
+    response.ok ? "영역 구성을 저장했습니다." : "저장에 실패했습니다.";
 }
 
 async function saveSettings(){
@@ -221,8 +427,8 @@ async function saveSettings(){
         url:(parts.slice(1).join("|") || "").trim()
       };
     })
-    .filter(link => {
-      const url = link.url.toLowerCase();
+    .filter(link=>{
+      const url=link.url.toLowerCase();
       return link.name && (
         url.startsWith("http://") ||
         url.startsWith("https://") ||
@@ -309,6 +515,8 @@ loadAdmin();
 </html>`);
 });
 
+/* 기존 문구 및 링크 저장 */
+
 app.post("/api/admin/settings", requireAdmin, (req, res) => {
   const data = readData();
   const input = req.body || {};
@@ -349,6 +557,31 @@ app.post("/api/admin/settings", requireAdmin, (req, res) => {
   res.json({ success: true });
 });
 
+/* 영역 구성 저장 */
+
+app.post("/api/admin/sections", requireAdmin, (req, res) => {
+  const data = readData();
+  const input = Array.isArray(req.body.sections) ? req.body.sections : [];
+
+  if (input.length > 30) {
+    return res.status(400).json({ error: "영역은 최대 30개까지 가능합니다." });
+  }
+
+  const allowedTypes = ["banner", "about", "gallery", "profile", "notes", "links", "custom"];
+
+  data.sections = input.map(section => ({
+    id: String(section.id || crypto.randomUUID()).slice(0, 100),
+    type: allowedTypes.includes(section.type) ? section.type : "custom",
+    title: String(section.title || "").slice(0, 100),
+    content: String(section.content || "").slice(0, 3000)
+  }));
+
+  saveData(data);
+  res.json({ success: true });
+});
+
+/* 배경사진 */
+
 app.post("/api/admin/background", requireAdmin, upload.single("image"), (req, res) => {
   if (!req.file) return res.status(400).json({ error: "배경사진을 선택해 주세요." });
 
@@ -366,6 +599,8 @@ app.delete("/api/admin/background", requireAdmin, (req, res) => {
   saveData(data);
   res.json({ success: true });
 });
+
+/* 갤러리 사진 */
 
 app.post("/api/admin/photos", requireAdmin, upload.array("images", 20), (req, res) => {
   if (!req.files || req.files.length === 0) {
@@ -401,4 +636,5 @@ app.use((err, req, res, next) => {
 app.listen(PORT, () => {
   console.log("Homepage server running on port " + PORT);
 });
+
 
