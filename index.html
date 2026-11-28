@@ -1,0 +1,397 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PERSONAL ARCHIVE</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono&family=Playfair+Display:wght@400;500;600&display=swap');
+
+:root {
+  --bg: #160f13;
+  --panel: #21171d;
+  --text: #e9dfe1;
+  --muted: #a18c95;
+  --line: #60404d;
+  --accent: #a34d68;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(rgba(15,8,12,.82), rgba(15,8,12,.9)),
+    url("https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=1800");
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  color: var(--text);
+  font-family: Georgia, serif;
+}
+
+a { color: inherit; text-decoration: none; }
+
+.page {
+  width: min(1050px, 94%);
+  margin: 35px auto;
+  display: grid;
+  grid-template-columns: minmax(0, 720px) 250px;
+  gap: 22px;
+}
+
+header {
+  grid-column: 1 / -1;
+  border: 1px solid var(--line);
+  background: rgba(25,14,20,.92);
+  padding: 24px 28px 16px;
+}
+
+.topline {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font: 10px 'DM Mono', monospace;
+  letter-spacing: 2px;
+}
+
+.logo {
+  text-align: center;
+  font: 42px 'Playfair Display', Georgia, serif;
+  letter-spacing: 7px;
+  margin: 24px 0 18px;
+}
+
+nav {
+  display: flex;
+  justify-content: center;
+  gap: 34px;
+  border-top: 1px solid var(--line);
+  padding-top: 15px;
+  font: 11px 'DM Mono', monospace;
+  letter-spacing: 2px;
+}
+
+nav a:hover { color: #d98ba4; }
+
+main { min-width: 0; }
+
+.banner {
+  min-height: 260px;
+  border: 1px solid var(--line);
+  background:
+    linear-gradient(90deg, rgba(15,7,12,.75), rgba(15,7,12,.08)),
+    url("https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=1200") center/cover;
+  display: flex;
+  align-items: end;
+  padding: 30px;
+  margin-bottom: 20px;
+}
+
+.banner h1 {
+  font: 38px 'Playfair Display', Georgia, serif;
+  font-weight: 400;
+  margin: 0 0 8px;
+}
+
+.banner p {
+  color: #d0b9c2;
+  font: 10px 'DM Mono', monospace;
+  letter-spacing: 2px;
+  margin: 0;
+}
+
+.section {
+  background: rgba(30,19,25,.94);
+  border: 1px solid var(--line);
+  padding: 24px;
+  margin-bottom: 20px;
+}
+
+.section-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 13px;
+  margin-bottom: 20px;
+}
+
+.section-title h2 {
+  font: 19px 'Playfair Display', Georgia, serif;
+  font-weight: 400;
+  letter-spacing: 2px;
+  margin: 0;
+}
+
+.section-title span {
+  color: var(--muted);
+  font: 9px 'DM Mono', monospace;
+}
+
+.intro {
+  display: grid;
+  grid-template-columns: 130px 1fr;
+  gap: 22px;
+  align-items: center;
+}
+
+.profile-image {
+  width: 130px;
+  height: 155px;
+  object-fit: cover;
+  background: #39252e;
+}
+
+.intro h3 {
+  font: 23px 'Playfair Display', Georgia, serif;
+  font-weight: 400;
+  margin: 0 0 12px;
+}
+
+.intro p {
+  color: #c0adb5;
+  font-size: 13px;
+  line-height: 1.9;
+  margin: 0;
+}
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.gallery-item {
+  position: relative;
+  background: #2c1d25;
+  overflow: hidden;
+}
+
+.gallery-item img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  transition: transform .4s;
+}
+
+.gallery-item:hover img { transform: scale(1.04); }
+
+.gallery-item p {
+  font: 9px 'DM Mono', monospace;
+  color: var(--muted);
+  padding: 9px;
+  margin: 0;
+  letter-spacing: 1px;
+}
+
+.empty {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  text-align: center;
+  padding: 35px 10px;
+  font: 11px 'DM Mono', monospace;
+}
+
+aside .sidebox {
+  background: rgba(30,19,25,.95);
+  border: 1px solid var(--line);
+  padding: 20px;
+  margin-bottom: 18px;
+}
+
+.side-title {
+  font: 15px 'Playfair Display', Georgia, serif;
+  letter-spacing: 2px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 12px;
+  margin: 0 0 15px;
+}
+
+.sidebox p, .sidebox a {
+  color: #b9a4ad;
+  font-size: 12px;
+  line-height: 1.9;
+}
+
+.sidebox a {
+  display: block;
+  border-bottom: 1px solid rgba(96,64,77,.4);
+  padding: 7px 0;
+}
+
+.sidebox a:hover { color: #e5a0b7; }
+
+.side-photo {
+  width: 100%;
+  display: block;
+  margin-bottom: 12px;
+}
+
+footer {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: var(--muted);
+  font: 9px 'DM Mono', monospace;
+  letter-spacing: 3px;
+  padding: 25px;
+  border-top: 1px solid var(--line);
+}
+
+@media(max-width: 720px) {
+  .page {
+    grid-template-columns: 1fr;
+    margin: 12px auto;
+    gap: 14px;
+  }
+  header { padding: 18px 12px 13px; }
+  .logo { font-size: 29px; letter-spacing: 4px; }
+  nav { gap: 16px; font-size: 9px; }
+  .banner { min-height: 210px; padding: 20px; }
+  .banner h1 { font-size: 29px; }
+  .section { padding: 17px; }
+  .gallery { grid-template-columns: repeat(2, 1fr); }
+  .intro { grid-template-columns: 100px 1fr; gap: 14px; }
+  .profile-image { width: 100px; height: 125px; }
+  aside { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  aside .sidebox { margin: 0; }
+}
+</style>
+</head>
+
+<body>
+<div class="page">
+
+<header>
+  <div class="topline">
+    <span>PERSONAL ARCHIVE</span>
+    <span>EST. 2026</span>
+  </div>
+  <div class="logo">SILENT ROOM</div>
+  <nav>
+    <a href="#home">HOME</a>
+    <a href="#about">ABOUT</a>
+    <a href="#gallery">SCRAPBOOK</a>
+    <a href="#links">LINKS</a>
+  </nav>
+</header>
+
+<main id="home">
+  <section class="banner" id="banner">
+    <div>
+      <h1>Welcome to my room.</h1>
+      <p>A COLLECTION OF MOMENTS & MEMORIES</p>
+    </div>
+  </section>
+
+  <section class="section" id="about">
+    <div class="section-title">
+      <h2>ABOUT ME</h2>
+      <span>01 / PROFILE</span>
+    </div>
+    <div class="intro">
+      <img class="profile-image" src="https://images.unsplash.com/photo-1517841905240-472988babdf9?w=400" alt="Profile">
+      <div>
+        <h3>Personal Archive</h3>
+        <p>
+          안녕하세요. 나만의 사진과 기록을 모아두는 공간입니다.<br>
+          좋아하는 것들, 지나간 순간들, 그리고 일상.
+          <br><br>
+          Welcome to my little archive.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="gallery">
+    <div class="section-title">
+      <h2>SCRAPBOOK</h2>
+      <span>02 / PHOTOGRAPHS</span>
+    </div>
+    <div class="gallery" id="galleryList">
+      <div class="empty">LOADING PHOTOGRAPHS...</div>
+    </div>
+  </section>
+</main>
+
+<aside>
+  <section class="sidebox">
+    <h3 class="side-title">RECENT</h3>
+    <p>My personal space.</p>
+    <p>Photos · Memories · Archive</p>
+  </section>
+
+  <section class="sidebox">
+    <h3 class="side-title">CATEGORIES</h3>
+    <a href="#about">01. About</a>
+    <a href="#gallery">02. Photos</a>
+    <a href="#links">03. Links</a>
+  </section>
+
+  <section class="sidebox" id="links">
+    <h3 class="side-title">ELSEWHERE</h3>
+    <a href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram ↗</a>
+    <a href="#home">Back to top ↑</a>
+  </section>
+
+  <section class="sidebox">
+    <h3 class="side-title">ARCHIVE NOTE</h3>
+    <p>Somewhere between reality and memories.</p>
+  </section>
+</aside>
+
+<footer>
+  SILENT ROOM · PERSONAL ARCHIVE · 2026
+</footer>
+
+</div>
+
+<script>
+async function loadHomepage() {
+  try {
+    const response = await fetch("/api/site-data");
+    const data = await response.json();
+
+    if (data.background) {
+      document.body.style.backgroundImage =
+        'linear-gradient(rgba(15,8,12,.78), rgba(15,8,12,.88)), url("/uploads/' +
+        encodeURIComponent(data.background) + '")';
+    }
+
+    const gallery = document.getElementById("galleryList");
+    gallery.innerHTML = "";
+
+    if (!data.photos || data.photos.length === 0) {
+      gallery.innerHTML = '<div class="empty">NO PHOTOGRAPHS YET</div>';
+      return;
+    }
+
+    data.photos.forEach((photo, index) => {
+      const item = document.createElement("div");
+      item.className = "gallery-item";
+
+      const img = document.createElement("img");
+      img.src = "/uploads/" + encodeURIComponent(photo.filename);
+      img.alt = "Photo " + (index + 1);
+      img.loading = "lazy";
+
+      const caption = document.createElement("p");
+      caption.textContent = "PHOTO / " + String(index + 1).padStart(2, "0");
+
+      item.appendChild(img);
+      item.appendChild(caption);
+      gallery.appendChild(item);
+    });
+  } catch (error) {
+    document.getElementById("galleryList").innerHTML =
+      '<div class="empty">PHOTOS COULD NOT BE LOADED</div>';
+  }
+}
+
+loadHomepage();
+</script>
+</body>
+</html>
