@@ -221,7 +221,15 @@ async function saveSettings(){
         url:(parts.slice(1).join("|") || "").trim()
       };
     })
-    .filter(link=>link.name && link.url);
+    .filter(link => {
+      const url = link.url.toLowerCase();
+      return link.name && (
+        url.startsWith("http://") ||
+        url.startsWith("https://") ||
+        link.url.startsWith("#") ||
+        link.url.startsWith("/")
+      );
+    });
 
   const settings = {
     title:document.getElementById("title").value,
@@ -294,6 +302,7 @@ async function loadPhotos(){
     container.appendChild(item);
   });
 }
+
 loadAdmin();
 </script>
 </body>
@@ -315,7 +324,15 @@ app.post("/api/admin/settings", requireAdmin, (req, res) => {
     ? input.links.slice(0, 20).map(link => ({
         name: cleanText(link.name, 100),
         url: cleanText(link.url, 500)
-      })).filter(link => link.name && /^(https?:\\/\\/|#|\\/)/i.test(link.url))
+      })).filter(link => {
+        const url = link.url.toLowerCase();
+        return link.name && (
+          url.startsWith("http://") ||
+          url.startsWith("https://") ||
+          link.url.startsWith("#") ||
+          link.url.startsWith("/")
+        );
+      })
     : [];
 
   data.settings = {
@@ -384,3 +401,4 @@ app.use((err, req, res, next) => {
 app.listen(PORT, () => {
   console.log("Homepage server running on port " + PORT);
 });
+
