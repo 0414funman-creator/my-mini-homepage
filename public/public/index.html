@@ -1,0 +1,254 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MY LITTLE ARCHIVE</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: #54251f;
+  background-image:
+    linear-gradient(#0005, #0005),
+    repeating-linear-gradient(0deg, #0002 0 2px, transparent 2px 5px),
+    url("https://images.unsplash.com/photo-1590725140246-20acdee442be?w=1800");
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  color: #30241f;
+  font-family: Georgia, "Noto Serif KR", serif;
+}
+
+header {
+  text-align: center;
+  color: #f3e8d2;
+  padding: 55px 15px 30px;
+}
+
+header h1 {
+  font-size: clamp(30px, 6vw, 55px);
+  letter-spacing: 5px;
+  margin: 0;
+  font-weight: normal;
+}
+
+header p {
+  letter-spacing: 3px;
+  font-size: 11px;
+}
+
+.container {
+  max-width: 1000px;
+  width: 92%;
+  margin: auto;
+  background: #e9dfc9;
+  padding: 25px;
+  box-shadow: 0 15px 50px #0008;
+  border: 1px solid #b7a88b;
+}
+
+nav {
+  border-top: 1px solid #9b8b71;
+  border-bottom: 1px solid #9b8b71;
+  padding: 13px 0;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 28px;
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+
+nav a {
+  color: #59483b;
+  text-decoration: none;
+}
+
+.intro {
+  padding: 30px 5px;
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 25px;
+  align-items: center;
+}
+
+.intro img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  filter: sepia(15%);
+}
+
+.intro h2 {
+  font-size: 30px;
+  font-weight: normal;
+}
+
+.intro p {
+  line-height: 2;
+  color: #67594b;
+  font-size: 14px;
+}
+
+.section-title {
+  border-bottom: 1px solid #9b8b71;
+  padding-bottom: 12px;
+  margin-top: 25px;
+  letter-spacing: 3px;
+  font-size: 17px;
+  font-weight: normal;
+}
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+}
+
+.photo {
+  background: #fffaf0;
+  padding: 8px;
+  box-shadow: 0 3px 9px #0002;
+}
+
+.photo img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+
+.photo:nth-child(3n + 2) {
+  transform: translateY(18px);
+}
+
+.photo p {
+  font-size: 11px;
+  text-align: center;
+  color: #756653;
+  margin: 10px 0 4px;
+}
+
+footer {
+  text-align: center;
+  padding: 35px 10px 15px;
+  color: #766752;
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+@media(max-width: 600px) {
+  .container {
+    padding: 15px;
+  }
+
+  .intro {
+    grid-template-columns: 1fr;
+  }
+
+  .intro img {
+    max-height: 280px;
+  }
+
+  .gallery {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  nav {
+    gap: 15px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>MY LITTLE ARCHIVE</h1>
+  <p>PERSONAL PHOTO JOURNAL · EST. 2026</p>
+</header>
+
+<main class="container">
+
+  <nav>
+    <a href="#home">HOME</a>
+    <a href="#about">ABOUT</a>
+    <a href="#gallery">GALLERY</a>
+  </nav>
+
+  <section class="intro" id="about">
+    <img
+      src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=700"
+      alt="소개 사진"
+    >
+
+    <div>
+      <p>WELCOME TO MY SPACE</p>
+      <h2>A collection of moments.</h2>
+      <p>
+        내가 좋아하는 것들, 기억하고 싶은 순간들.
+        이곳은 나만의 작은 사진 아카이브입니다.
+      </p>
+      <p>PHOTOS · LIFE · ARCHIVE</p>
+    </div>
+  </section>
+
+  <h2 class="section-title" id="gallery">SELECTED PHOTOGRAPHS</h2>
+
+  <section class="gallery" id="photoGallery">
+    <p>사진을 불러오는 중...</p>
+  </section>
+
+  <footer>
+    MY LITTLE ARCHIVE © 2026
+  </footer>
+
+</main>
+
+<script>
+async function loadHomepage() {
+  const gallery = document.getElementById("photoGallery");
+
+  try {
+    const response = await fetch("/api/site-data");
+    const data = await response.json();
+
+    if (data.background) {
+      document.body.style.backgroundImage =
+        `linear-gradient(#0005,#0005), url("/uploads/${encodeURIComponent(data.background)}")`;
+    }
+
+    if (!data.photos || data.photos.length === 0) {
+      gallery.innerHTML =
+        "<p>아직 등록된 사진이 없습니다.</p>";
+      return;
+    }
+
+    gallery.innerHTML = data.photos.map((photo, index) => `
+      <article class="photo">
+        <img
+          src="/uploads/${encodeURIComponent(photo.filename)}"
+          alt="사진 ${index + 1}"
+          loading="lazy"
+        >
+        <p>PHOTO NO. ${String(index + 1).padStart(2, "0")}</p>
+      </article>
+    `).join("");
+
+  } catch (error) {
+    gallery.innerHTML = "<p>사진을 불러오지 못했습니다.</p>";
+  }
+}
+
+loadHomepage();
+</script>
+
+</body>
+</html>
