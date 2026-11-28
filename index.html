@@ -5,44 +5,213 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PERSONAL ARCHIVE</title>
+
 <style>
 *{box-sizing:border-box}
+
 body{
-  margin:0;background:#21171b;color:#e9dedb;
+  margin:0;
+  background:#21171b;
+  color:#e9dedb;
   font-family:Georgia,"Times New Roman",serif;
-  background-size:cover;background-position:center;background-attachment:fixed;
+  background-size:cover;
+  background-position:center;
+  background-attachment:fixed;
 }
+
 body:before{
-  content:"";position:fixed;inset:0;
-  background:rgba(15,9,12,.78);z-index:-1;
+  content:"";
+  position:fixed;
+  inset:0;
+  background:rgba(15,9,12,.78);
+  z-index:-1;
 }
+
 a{color:inherit;text-decoration:none}
+
 header{
-  max-width:1100px;margin:35px auto 20px;padding:25px;
-  border:1px solid #72505a;background:rgba(25,15,19,.9);
+  max-width:1100px;
+  margin:35px auto 20px;
+  padding:25px;
+  border:1px solid #72505a;
+  background:rgba(25,15,19,.9);
 }
-.topline{display:flex;justify-content:space-between;font-size:11px;letter-spacing:3px;color:#b78b98}
-.logo{text-align:center;font-size:clamp(35px,7vw,70px);letter-spacing:8px;margin:30px 0 10px;font-weight:normal}
-.subtitle{text-align:center;color:#a98c93;font-size:12px;letter-spacing:4px}
-nav{display:flex;justify-content:center;flex-wrap:wrap;gap:35px;border-top:1px solid #60434c;margin-top:25px;padding-top:18px;font-size:12px;letter-spacing:2px}
+
+.topline{
+  display:flex;
+  justify-content:space-between;
+  font-size:11px;
+  letter-spacing:3px;
+  color:#b78b98;
+}
+
+.logo{
+  text-align:center;
+  font-size:clamp(35px,7vw,70px);
+  letter-spacing:8px;
+  margin:30px 0 10px;
+  font-weight:normal;
+}
+
+.subtitle{
+  text-align:center;
+  color:#a98c93;
+  font-size:12px;
+  letter-spacing:4px;
+}
+
+nav{
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:35px;
+  border-top:1px solid #60434c;
+  margin-top:25px;
+  padding-top:18px;
+  font-size:12px;
+  letter-spacing:2px;
+}
+
 nav a:hover{color:#d58b9e}
-main{max-width:1100px;margin:20px auto 60px;display:grid;grid-template-columns:minmax(0,2fr) minmax(230px,1fr);gap:20px;padding:0 10px}
-.panel{background:rgba(30,19,24,.94);border:1px solid #654550;padding:22px;margin-bottom:20px}
-.banner{width:100%;height:300px;object-fit:cover;display:block;filter:brightness(.8) contrast(1.08)}
-.section-title{font-size:15px;font-weight:normal;letter-spacing:4px;border-bottom:1px solid #684852;padding-bottom:12px;margin:0 0 18px}
-.intro{text-align:center;padding:30px 15px}
-.intro h2{font-size:25px;font-weight:normal;letter-spacing:3px}
-.intro p,.side-text{font-family:Arial,sans-serif;font-size:12px;line-height:2;color:#c3afb4;white-space:pre-line}
-.gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.gallery img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;filter:brightness(.9);cursor:pointer;transition:.25s}
+
+main{
+  max-width:1100px;
+  margin:20px auto 60px;
+  display:grid;
+  grid-template-columns:minmax(0,2fr) minmax(230px,1fr);
+  gap:20px;
+  padding:0 10px;
+}
+
+#mainSections,#sideSections{
+  min-width:0;
+}
+
+.panel{
+  background:rgba(30,19,24,.94);
+  border:1px solid #654550;
+  padding:22px;
+  margin-bottom:20px;
+}
+
+.banner{
+  width:100%;
+  height:300px;
+  object-fit:cover;
+  display:block;
+  filter:brightness(.8) contrast(1.08);
+}
+
+.section-title{
+  font-size:15px;
+  font-weight:normal;
+  letter-spacing:4px;
+  border-bottom:1px solid #684852;
+  padding-bottom:12px;
+  margin:0 0 18px;
+}
+
+.intro{
+  text-align:center;
+  padding:30px 15px;
+}
+
+.intro h2{
+  font-size:25px;
+  font-weight:normal;
+  letter-spacing:3px;
+}
+
+.intro p,.side-text{
+  font-family:Arial,sans-serif;
+  font-size:12px;
+  line-height:2;
+  color:#c3afb4;
+  white-space:pre-line;
+}
+
+.gallery{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+
+.gallery img{
+  width:100%;
+  aspect-ratio:4/5;
+  object-fit:cover;
+  display:block;
+  filter:brightness(.9);
+  cursor:pointer;
+  transition:.25s;
+}
+
 .gallery img:hover{filter:brightness(1.1)}
-.side-image{width:100%;display:block;aspect-ratio:4/5;object-fit:cover}
-.side-links{list-style:none;padding:0;margin:0}
-.side-links li{border-bottom:1px solid #49343b;padding:12px 0;font-size:13px;white-space:pre-line}
-footer{text-align:center;color:#9e7c86;font-size:10px;letter-spacing:3px;padding:30px}
-#viewer{display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:10;align-items:center;justify-content:center;padding:20px}
-#viewer img{max-width:95%;max-height:90vh;object-fit:contain}
-#viewer button{position:absolute;top:20px;right:25px;background:none;border:0;color:white;font-size:30px;cursor:pointer}
+
+.side-image{
+  width:100%;
+  display:block;
+  aspect-ratio:4/5;
+  object-fit:cover;
+}
+
+.side-links{
+  list-style:none;
+  padding:0;
+  margin:0;
+}
+
+.side-links li{
+  border-bottom:1px solid #49343b;
+  padding:12px 0;
+  font-size:13px;
+  white-space:pre-line;
+}
+
+.custom-content{
+  font-family:Arial,sans-serif;
+  font-size:13px;
+  line-height:2;
+  color:#c3afb4;
+  white-space:pre-line;
+}
+
+footer{
+  text-align:center;
+  color:#9e7c86;
+  font-size:10px;
+  letter-spacing:3px;
+  padding:30px;
+}
+
+#viewer{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.92);
+  z-index:10;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+}
+
+#viewer img{
+  max-width:95%;
+  max-height:90vh;
+  object-fit:contain;
+}
+
+#viewer button{
+  position:absolute;
+  top:20px;
+  right:25px;
+  background:none;
+  border:0;
+  color:white;
+  font-size:30px;
+  cursor:pointer;
+}
+
 @media(max-width:700px){
   header{margin:10px;padding:18px}
   main{grid-template-columns:1fr;padding:0 10px}
@@ -52,12 +221,22 @@ footer{text-align:center;color:#9e7c86;font-size:10px;letter-spacing:3px;padding
 }
 </style>
 </head>
+
 <body>
+
 <header>
-  <div class="topline"><span>EST. 2026</span><span>PERSONAL WEBSITE</span></div>
+  <div class="topline">
+    <span>EST. 2026</span>
+    <span>PERSONAL WEBSITE</span>
+  </div>
+
   <h1 class="logo" id="siteTitle">AFTER DARK</h1>
-  <div class="subtitle" id="siteSubtitle">A PERSONAL ARCHIVE & JOURNAL</div>
-  <nav>
+
+  <div class="subtitle" id="siteSubtitle">
+    A PERSONAL ARCHIVE & JOURNAL
+  </div>
+
+  <nav id="navigation">
     <a href="/">HOME</a>
     <a href="#about">ABOUT</a>
     <a href="#gallery">GALLERY</a>
@@ -66,45 +245,8 @@ footer{text-align:center;color:#9e7c86;font-size:10px;letter-spacing:3px;padding
 </header>
 
 <main>
-<section>
-  <div class="panel">
-    <img class="banner" alt="Homepage banner"
-      src="https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=1200">
-  </div>
-
-  <div class="panel intro" id="about">
-    <div class="section-title">WELCOME TO MY WORLD</div>
-    <h2 id="introTitle">IN MY OWN UNIVERSE</h2>
-    <p id="introText">개인적인 기록과 사진을 모아두는 작은 공간입니다.</p>
-  </div>
-
-  <div class="panel" id="gallery">
-    <h2 class="section-title">PHOTO ARCHIVE</h2>
-    <div class="gallery" id="galleryPhotos">
-      <p class="side-text">사진을 불러오는 중...</p>
-    </div>
-  </div>
-</section>
-
-<aside>
-  <div class="panel">
-    <h2 class="section-title">PROFILE</h2>
-    <img class="side-image"
-      src="https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=600"
-      alt="Profile image">
-    <p class="side-text" id="profileText">PERSONAL ARCHIVE</p>
-  </div>
-
-  <div class="panel">
-    <h2 class="section-title">RECENT NOTES</h2>
-    <ul class="side-links" id="notesList"></ul>
-  </div>
-
-  <div class="panel" id="links">
-    <h2 class="section-title">LINKS</h2>
-    <ul class="side-links" id="linksList"></ul>
-  </div>
-</aside>
+  <section id="mainSections"></section>
+  <aside id="sideSections"></aside>
 </main>
 
 <footer>© 2026 PERSONAL ARCHIVE</footer>
@@ -115,51 +257,116 @@ footer{text-align:center;color:#9e7c86;font-size:10px;letter-spacing:3px;padding
 </div>
 
 <script>
+const sectionNames = {
+  banner:"BANNER",
+  about:"ABOUT",
+  gallery:"GALLERY",
+  profile:"PROFILE",
+  notes:"RECENT NOTES",
+  links:"LINKS"
+};
+
 async function loadHomepage(){
   try{
     const response=await fetch("/api/site-data");
+    if(!response.ok)throw new Error("데이터를 불러오지 못했습니다.");
+
     const data=await response.json();
-    const s=data.settings || {};
+    const s=data.settings||{};
 
-    document.getElementById("siteTitle").textContent=s.title || "AFTER DARK";
-    document.getElementById("siteSubtitle").textContent=s.subtitle || "";
-    document.getElementById("introTitle").textContent=s.introTitle || "";
-    document.getElementById("introText").textContent=s.introText || "";
-    document.getElementById("profileText").textContent=s.profileText || "";
-
-    const notes=document.getElementById("notesList");
-    notes.innerHTML="";
-    (s.notes || []).forEach(note=>{
-      const li=document.createElement("li");
-      li.textContent=note;
-      notes.appendChild(li);
-    });
-
-    const links=document.getElementById("linksList");
-    links.innerHTML="";
-    (s.links || []).forEach(link=>{
-      const li=document.createElement("li");
-      const a=document.createElement("a");
-      a.textContent=link.name+" ↗";
-      a.href=link.url;
-      if(/^https?:\/\//i.test(link.url)){
-        a.target="_blank";
-        a.rel="noopener noreferrer";
-      }
-      li.appendChild(a);
-      links.appendChild(li);
-    });
+    document.getElementById("siteTitle").textContent=s.title||"AFTER DARK";
+    document.getElementById("siteSubtitle").textContent=s.subtitle||"";
 
     if(data.background){
       document.body.style.backgroundImage=
         'url("/uploads/'+encodeURIComponent(data.background)+'")';
+    }else{
+      document.body.style.backgroundImage="none";
     }
 
-    const gallery=document.getElementById("galleryPhotos");
-    gallery.innerHTML="";
+    const sections=Array.isArray(data.sections)
+      ? data.sections
+      : [
+          {id:"banner",type:"banner",title:"BANNER"},
+          {id:"about",type:"about",title:"WELCOME TO MY WORLD"},
+          {id:"gallery",type:"gallery",title:"PHOTO ARCHIVE"},
+          {id:"profile",type:"profile",title:"PROFILE"},
+          {id:"notes",type:"notes",title:"RECENT NOTES"},
+          {id:"links",type:"links",title:"LINKS"}
+        ];
 
-    if(!data.photos || data.photos.length===0){
-      gallery.innerHTML='<p class="side-text">아직 등록된 사진이 없습니다.</p>';
+    const main=document.getElementById("mainSections");
+    const side=document.getElementById("sideSections");
+
+    main.innerHTML="";
+    side.innerHTML="";
+
+    sections.forEach(section=>{
+      const element=createSection(section,data,s);
+
+      if(!element)return;
+
+      if(["profile","notes","links"].includes(section.type)){
+        side.appendChild(element);
+      }else{
+        main.appendChild(element);
+      }
+    });
+
+    updateNavigation(sections);
+
+  }catch(error){
+    console.error("Homepage loading error:",error);
+  }
+}
+
+function createSection(section,data,s){
+  const type=section.type;
+  const panel=document.createElement("div");
+  panel.className="panel";
+
+  if(type==="banner"){
+    const img=document.createElement("img");
+    img.className="banner";
+    img.alt="Homepage banner";
+    img.src="https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=1200";
+    panel.appendChild(img);
+    return panel;
+  }
+
+  if(type==="about"){
+    panel.classList.add("intro");
+    panel.id="about";
+
+    const title=document.createElement("div");
+    title.className="section-title";
+    title.textContent=section.title||"WELCOME TO MY WORLD";
+
+    const heading=document.createElement("h2");
+    heading.textContent=s.introTitle||"";
+
+    const paragraph=document.createElement("p");
+    paragraph.textContent=s.introText||"";
+
+    panel.append(title,heading,paragraph);
+    return panel;
+  }
+
+  if(type==="gallery"){
+    panel.id="gallery";
+
+    const title=document.createElement("h2");
+    title.className="section-title";
+    title.textContent=section.title||"PHOTO ARCHIVE";
+
+    const gallery=document.createElement("div");
+    gallery.className="gallery";
+
+    if(!data.photos||data.photos.length===0){
+      const empty=document.createElement("p");
+      empty.className="side-text";
+      empty.textContent="아직 등록된 사진이 없습니다.";
+      gallery.appendChild(empty);
     }else{
       data.photos.forEach(photo=>{
         const img=document.createElement("img");
@@ -170,20 +377,125 @@ async function loadHomepage(){
         gallery.appendChild(img);
       });
     }
-  }catch(error){
-    console.error("Homepage loading error:",error);
+
+    panel.append(title,gallery);
+    return panel;
   }
+
+  if(type==="profile"){
+    const title=document.createElement("h2");
+    title.className="section-title";
+    title.textContent=section.title||"PROFILE";
+
+    const img=document.createElement("img");
+    img.className="side-image";
+    img.src="https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=600";
+    img.alt="Profile image";
+
+    const text=document.createElement("p");
+    text.className="side-text";
+    text.textContent=s.profileText||"";
+
+    panel.append(title,img,text);
+    return panel;
+  }
+
+  if(type==="notes"){
+    const title=document.createElement("h2");
+    title.className="section-title";
+    title.textContent=section.title||"RECENT NOTES";
+
+    const list=document.createElement("ul");
+    list.className="side-links";
+
+    (s.notes||[]).forEach(note=>{
+      const li=document.createElement("li");
+      li.textContent=note;
+      list.appendChild(li);
+    });
+
+    panel.append(title,list);
+    return panel;
+  }
+
+  if(type==="links"){
+    panel.id="links";
+
+    const title=document.createElement("h2");
+    title.className="section-title";
+    title.textContent=section.title||"LINKS";
+
+    const list=document.createElement("ul");
+    list.className="side-links";
+
+    (s.links||[]).forEach(link=>{
+      const li=document.createElement("li");
+      const a=document.createElement("a");
+
+      a.textContent=link.name+" ↗";
+      a.href=link.url;
+
+      if(/^https?:\/\//i.test(link.url)){
+        a.target="_blank";
+        a.rel="noopener noreferrer";
+      }
+
+      li.appendChild(a);
+      list.appendChild(li);
+    });
+
+    panel.append(title,list);
+    return panel;
+  }
+
+  if(type==="custom"){
+    const title=document.createElement("h2");
+    title.className="section-title";
+    title.textContent=section.title||"";
+
+    const content=document.createElement("div");
+    content.className="custom-content";
+    content.textContent=section.content||"";
+
+    panel.append(title,content);
+    return panel;
+  }
+
+  return null;
+}
+
+function updateNavigation(sections){
+  const nav=document.getElementById("navigation");
+  nav.innerHTML="";
+
+  const home=document.createElement("a");
+  home.href="/";
+  home.textContent="HOME";
+  nav.appendChild(home);
+
+  sections.forEach(section=>{
+    if(!["about","gallery","links"].includes(section.type))return;
+
+    const a=document.createElement("a");
+    a.href="#"+section.type;
+    a.textContent=section.type.toUpperCase();
+    nav.appendChild(a);
+  });
 }
 
 function openViewer(src){
   document.getElementById("viewerImage").src=src;
   document.getElementById("viewer").style.display="flex";
 }
+
 function closeViewer(){
   document.getElementById("viewer").style.display="none";
 }
+
 loadHomepage();
 </script>
+
 </body>
 </html>
+
 
