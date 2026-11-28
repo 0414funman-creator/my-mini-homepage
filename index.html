@@ -4,498 +4,596 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PERSONAL ARCHIVE</title>
+<title>my scrapbook</title>
 
 <style>
-*{box-sizing:border-box}
+* { box-sizing: border-box; }
 
-body{
-  margin:0;
-  background:#21171b;
-  color:#e9dedb;
-  font-family:Georgia,"Times New Roman",serif;
-  background-size:cover;
-  background-position:center;
-  background-attachment:fixed;
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Arial, sans-serif;
+  background: #e8e4df;
+  overflow-x: hidden;
 }
 
-body:before{
-  content:"";
-  position:fixed;
-  inset:0;
-  background:rgba(15,9,12,.78);
-  z-index:-1;
+#board {
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+  background-color: #e8e4df;
+  background-repeat: repeat;
+  background-position: top left;
+  background-size: auto;
 }
 
-a{color:inherit;text-decoration:none}
-
-header{
-  max-width:1100px;
-  margin:35px auto 20px;
-  padding:25px;
-  border:1px solid #72505a;
-  background:rgba(25,15,19,.9);
+.topbar {
+  position: fixed;
+  top: 15px;
+  left: 15px;
+  right: 15px;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
 }
 
-.topline{
-  display:flex;
-  justify-content:space-between;
-  font-size:11px;
-  letter-spacing:3px;
-  color:#b78b98;
+.topbar > * { pointer-events: auto; }
+
+.site-title {
+  font-size: 12px;
+  letter-spacing: 3px;
+  color: #222;
+  background: rgba(255,255,255,.8);
+  padding: 9px 13px;
+  border-radius: 20px;
 }
 
-.logo{
-  text-align:center;
-  font-size:clamp(35px,7vw,70px);
-  letter-spacing:8px;
-  margin:30px 0 10px;
-  font-weight:normal;
+button {
+  border: 1px solid #222;
+  background: rgba(255,255,255,.9);
+  color: #222;
+  padding: 9px 13px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 12px;
 }
 
-.subtitle{
-  text-align:center;
-  color:#a98c93;
-  font-size:12px;
-  letter-spacing:4px;
+button:hover {
+  background: #222;
+  color: white;
 }
 
-nav{
-  display:flex;
-  justify-content:center;
-  flex-wrap:wrap;
-  gap:35px;
-  border-top:1px solid #60434c;
-  margin-top:25px;
-  padding-top:18px;
-  font-size:12px;
-  letter-spacing:2px;
+#uploadButton {
+  font-size: 12px;
+  letter-spacing: 1px;
 }
 
-nav a:hover{color:#d58b9e}
-
-main{
-  max-width:1100px;
-  margin:20px auto 60px;
-  display:grid;
-  grid-template-columns:minmax(0,2fr) minmax(230px,1fr);
-  gap:20px;
-  padding:0 10px;
+.photo {
+  position: absolute;
+  width: 240px;
+  padding: 7px;
+  background: #fff;
+  box-shadow: 0 5px 18px rgba(0,0,0,.16);
+  transform-origin: center center;
+  user-select: none;
 }
 
-#mainSections,#sideSections{
-  min-width:0;
+.photo img {
+  width: 100%;
+  display: block;
+  pointer-events: none;
 }
 
-.panel{
-  background:rgba(30,19,24,.94);
-  border:1px solid #654550;
-  padding:22px;
-  margin-bottom:20px;
+.admin-mode .photo {
+  cursor: move;
 }
 
-.banner{
-  width:100%;
-  height:300px;
-  object-fit:cover;
-  display:block;
-  filter:brightness(.8) contrast(1.08);
+.resize-handle {
+  display: none;
+  position: absolute;
+  right: -8px;
+  bottom: -8px;
+  width: 19px;
+  height: 19px;
+  background: #222;
+  border: 2px solid white;
+  border-radius: 50%;
+  cursor: nwse-resize;
 }
 
-.section-title{
-  font-size:15px;
-  font-weight:normal;
-  letter-spacing:4px;
-  border-bottom:1px solid #684852;
-  padding-bottom:12px;
-  margin:0 0 18px;
+.admin-mode .resize-handle {
+  display: block;
 }
 
-.intro{
-  text-align:center;
-  padding:30px 15px;
+.admin-toolbar {
+  display: none;
+  position: fixed;
+  bottom: 15px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100000;
+  width: max-content;
+  max-width: calc(100vw - 20px);
+  padding: 10px;
+  background: rgba(255,255,255,.95);
+  border: 1px solid #ccc;
+  border-radius: 15px;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
 }
 
-.intro h2{
-  font-size:25px;
-  font-weight:normal;
-  letter-spacing:3px;
+.admin-mode .admin-toolbar {
+  display: flex;
 }
 
-.intro p,.side-text{
-  font-family:Arial,sans-serif;
-  font-size:12px;
-  line-height:2;
-  color:#c3afb4;
-  white-space:pre-line;
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 200000;
+  background: rgba(0,0,0,.55);
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
 }
 
-.gallery{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:12px;
+.modal.open {
+  display: flex;
 }
 
-.gallery img{
-  width:100%;
-  aspect-ratio:4/5;
-  object-fit:cover;
-  display:block;
-  filter:brightness(.9);
-  cursor:pointer;
-  transition:.25s;
+.modal-box {
+  background: #f7f5f0;
+  width: 100%;
+  max-width: 340px;
+  padding: 25px;
+  border-radius: 5px;
+  box-shadow: 0 10px 40px rgba(0,0,0,.25);
 }
 
-.gallery img:hover{filter:brightness(1.1)}
-
-.side-image{
-  width:100%;
-  display:block;
-  aspect-ratio:4/5;
-  object-fit:cover;
+.modal-box h3 {
+  font-size: 17px;
+  font-weight: normal;
+  letter-spacing: 2px;
+  margin: 0 0 10px;
 }
 
-.side-links{
-  list-style:none;
-  padding:0;
-  margin:0;
+.modal-box p {
+  color: #777;
+  font-size: 12px;
+  margin-bottom: 18px;
 }
 
-.side-links li{
-  border-bottom:1px solid #49343b;
-  padding:12px 0;
-  font-size:13px;
-  white-space:pre-line;
+.modal-box input[type="password"],
+.modal-box input[type="file"] {
+  width: 100%;
+  margin-bottom: 15px;
+  font-size: 13px;
 }
 
-.custom-content{
-  font-family:Arial,sans-serif;
-  font-size:13px;
-  line-height:2;
-  color:#c3afb4;
-  white-space:pre-line;
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
 }
 
-footer{
-  text-align:center;
-  color:#9e7c86;
-  font-size:10px;
-  letter-spacing:3px;
-  padding:30px;
+#uploadStatus {
+  min-height: 18px;
+  color: #555;
+  font-size: 12px;
 }
 
-#viewer{
-  display:none;
-  position:fixed;
-  inset:0;
-  background:rgba(0,0,0,.92);
-  z-index:10;
-  align-items:center;
-  justify-content:center;
-  padding:20px;
-}
-
-#viewer img{
-  max-width:95%;
-  max-height:90vh;
-  object-fit:contain;
-}
-
-#viewer button{
-  position:absolute;
-  top:20px;
-  right:25px;
-  background:none;
-  border:0;
-  color:white;
-  font-size:30px;
-  cursor:pointer;
-}
-
-@media(max-width:700px){
-  header{margin:10px;padding:18px}
-  main{grid-template-columns:1fr;padding:0 10px}
-  .banner{height:220px}
-  nav{gap:18px}
-  .logo{letter-spacing:4px}
+@media (max-width: 600px) {
+  .photo { width: 155px; }
+  .site-title { font-size: 10px; }
+  .admin-toolbar { bottom: 8px; }
+  .admin-toolbar button { padding: 7px 9px; }
 }
 </style>
 </head>
 
 <body>
 
-<header>
-  <div class="topline">
-    <span>EST. 2026</span>
-    <span>PERSONAL WEBSITE</span>
+<div id="board">
+  <div class="topbar">
+    <div class="site-title">MY DIGITAL SCRAPBOOK</div>
+    <button id="uploadButton">＋ 사진 남기기</button>
   </div>
+</div>
 
-  <h1 class="logo" id="siteTitle">AFTER DARK</h1>
+<div class="admin-toolbar">
+  <button onclick="document.getElementById('photoInput').click()">사진 추가</button>
+  <button onclick="document.getElementById('backgroundInput').click()">배경 이미지</button>
+  <button onclick="chooseColor()">배경 색상</button>
+  <button onclick="rotateSelected()">회전</button>
+  <button onclick="changeLayer(1)">앞으로</button>
+  <button onclick="changeLayer(-1)">뒤로</button>
+  <button onclick="deleteSelected()">삭제</button>
+  <button onclick="resetBackground()">배경 초기화</button>
+</div>
 
-  <div class="subtitle" id="siteSubtitle">
-    A PERSONAL ARCHIVE & JOURNAL
+<input id="photoInput" type="file" accept="image/*" multiple hidden>
+<input id="backgroundInput" type="file" accept="image/*" hidden>
+<input id="colorInput" type="color" value="#e8e4df" hidden>
+
+<div class="modal" id="uploadModal">
+  <div class="modal-box">
+    <h3>LEAVE A PHOTO</h3>
+    <p>사진을 남기고 가세요. 비번: 내 생일</p>
+
+    <input id="visitorPassword" type="password" placeholder="비밀번호 입력">
+    <input id="visitorFiles" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple>
+
+    <div id="uploadStatus"></div>
+
+    <div class="modal-actions">
+      <button id="closeModal">취소</button>
+      <button id="sendPhotos">사진 올리기</button>
+    </div>
   </div>
-
-  <nav id="navigation">
-    <a href="/">HOME</a>
-    <a href="#about">ABOUT</a>
-    <a href="#gallery">GALLERY</a>
-    <a href="#links">LINK</a>
-  </nav>
-</header>
-
-<main>
-  <section id="mainSections"></section>
-  <aside id="sideSections"></aside>
-</main>
-
-<footer>© 2026 PERSONAL ARCHIVE</footer>
-
-<div id="viewer" onclick="closeViewer()">
-  <button aria-label="Close">×</button>
-  <img id="viewerImage" alt="Enlarged photo">
 </div>
 
 <script>
-const sectionNames = {
-  banner:"BANNER",
-  about:"ABOUT",
-  gallery:"GALLERY",
-  profile:"PROFILE",
-  notes:"RECENT NOTES",
-  links:"LINKS"
-};
+const board = document.getElementById("board");
+const isAdmin = location.pathname === "/admin";
 
-async function loadHomepage(){
-  try{
-    const response=await fetch("/api/site-data");
-    if(!response.ok)throw new Error("데이터를 불러오지 못했습니다.");
-
-    const data=await response.json();
-    const s=data.settings||{};
-
-    document.getElementById("siteTitle").textContent=s.title||"AFTER DARK";
-    document.getElementById("siteSubtitle").textContent=s.subtitle||"";
-
-    if(data.background){
-      document.body.style.backgroundImage=
-        'url("/uploads/'+encodeURIComponent(data.background)+'")';
-    }else{
-      document.body.style.backgroundImage="none";
-    }
-
-    const sections=Array.isArray(data.sections)
-      ? data.sections
-      : [
-          {id:"banner",type:"banner",title:"BANNER"},
-          {id:"about",type:"about",title:"WELCOME TO MY WORLD"},
-          {id:"gallery",type:"gallery",title:"PHOTO ARCHIVE"},
-          {id:"profile",type:"profile",title:"PROFILE"},
-          {id:"notes",type:"notes",title:"RECENT NOTES"},
-          {id:"links",type:"links",title:"LINKS"}
-        ];
-
-    const main=document.getElementById("mainSections");
-    const side=document.getElementById("sideSections");
-
-    main.innerHTML="";
-    side.innerHTML="";
-
-    sections.forEach(section=>{
-      const element=createSection(section,data,s);
-
-      if(!element)return;
-
-      if(["profile","notes","links"].includes(section.type)){
-        side.appendChild(element);
-      }else{
-        main.appendChild(element);
-      }
-    });
-
-    updateNavigation(sections);
-
-  }catch(error){
-    console.error("Homepage loading error:",error);
-  }
+if (isAdmin) {
+  document.body.classList.add("admin-mode");
 }
 
-function createSection(section,data,s){
-  const type=section.type;
-  const panel=document.createElement("div");
-  panel.className="panel";
+let photos = [];
+let selectedPhoto = null;
+let topZ = 10;
+let saveTimer = null;
 
-  if(type==="banner"){
-    const img=document.createElement("img");
-    img.className="banner";
-    img.alt="Homepage banner";
-    img.src="https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=1200";
-    panel.appendChild(img);
-    return panel;
+async function request(url, options = {}) {
+  const response = await fetch(url, options);
+
+  if (response.status === 401) {
+    alert("관리자 인증이 필요합니다.");
+    throw new Error("인증 실패");
   }
 
-  if(type==="about"){
-    panel.classList.add("intro");
-    panel.id="about";
+  const result = await response.json().catch(() => ({}));
 
-    const title=document.createElement("div");
-    title.className="section-title";
-    title.textContent=section.title||"WELCOME TO MY WORLD";
-
-    const heading=document.createElement("h2");
-    heading.textContent=s.introTitle||"";
-
-    const paragraph=document.createElement("p");
-    paragraph.textContent=s.introText||"";
-
-    panel.append(title,heading,paragraph);
-    return panel;
+  if (!response.ok) {
+    throw new Error(result.error || "요청에 실패했습니다.");
   }
 
-  if(type==="gallery"){
-    panel.id="gallery";
+  return result;
+}
 
-    const title=document.createElement("h2");
-    title.className="section-title";
-    title.textContent=section.title||"PHOTO ARCHIVE";
+async function loadData() {
+  const data = await request("/api/site-data");
 
-    const gallery=document.createElement("div");
-    gallery.className="gallery";
+  photos = data.photos || [];
+  topZ = Math.max(10, ...photos.map(p => Number(p.z) || 0));
 
-    if(!data.photos||data.photos.length===0){
-      const empty=document.createElement("p");
-      empty.className="side-text";
-      empty.textContent="아직 등록된 사진이 없습니다.";
-      gallery.appendChild(empty);
-    }else{
-      data.photos.forEach(photo=>{
-        const img=document.createElement("img");
-        img.src="/uploads/"+encodeURIComponent(photo.filename);
-        img.alt="Gallery photo";
-        img.loading="lazy";
-        img.onclick=()=>openViewer(img.src);
-        gallery.appendChild(img);
+  if (data.background?.type === "image") {
+    board.style.backgroundImage = `url("${data.background.value}")`;
+    board.style.backgroundColor = "transparent";
+    board.style.backgroundRepeat = "repeat";
+    board.style.backgroundSize = "auto";
+  } else {
+    board.style.backgroundImage = "none";
+    board.style.backgroundColor = data.background?.value || "#e8e4df";
+  }
+
+  renderPhotos();
+}
+
+function renderPhotos() {
+  document.querySelectorAll(".photo").forEach(el => el.remove());
+
+  photos.forEach(photo => {
+    const wrapper = document.createElement("div");
+    wrapper.className = "photo";
+    wrapper.dataset.id = photo.id;
+
+    wrapper.style.left = photo.x + "%";
+    wrapper.style.top = photo.y + "%";
+    wrapper.style.width = photo.width + "px";
+    wrapper.style.zIndex = photo.z || 1;
+    wrapper.style.transform = `rotate(${photo.rotation || 0}deg)`;
+
+    const img = document.createElement("img");
+    img.src = photo.src;
+    img.alt = "스크랩북 사진";
+    img.draggable = false;
+
+    const resize = document.createElement("div");
+    resize.className = "resize-handle";
+
+    wrapper.append(img, resize);
+    board.appendChild(wrapper);
+
+    if (isAdmin) {
+      wrapper.addEventListener("pointerdown", event => {
+        if (event.target === resize) return;
+        startDrag(event, photo, wrapper);
+      });
+
+      resize.addEventListener("pointerdown", event => {
+        startResize(event, photo, wrapper);
+      });
+
+      wrapper.addEventListener("click", () => {
+        selectedPhoto = photo.id;
+        document.querySelectorAll(".photo").forEach(el => {
+          el.style.outline = el.dataset.id === selectedPhoto
+            ? "2px solid #777"
+            : "none";
+        });
       });
     }
-
-    panel.append(title,gallery);
-    return panel;
-  }
-
-  if(type==="profile"){
-    const title=document.createElement("h2");
-    title.className="section-title";
-    title.textContent=section.title||"PROFILE";
-
-    const img=document.createElement("img");
-    img.className="side-image";
-    img.src="https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=600";
-    img.alt="Profile image";
-
-    const text=document.createElement("p");
-    text.className="side-text";
-    text.textContent=s.profileText||"";
-
-    panel.append(title,img,text);
-    return panel;
-  }
-
-  if(type==="notes"){
-    const title=document.createElement("h2");
-    title.className="section-title";
-    title.textContent=section.title||"RECENT NOTES";
-
-    const list=document.createElement("ul");
-    list.className="side-links";
-
-    (s.notes||[]).forEach(note=>{
-      const li=document.createElement("li");
-      li.textContent=note;
-      list.appendChild(li);
-    });
-
-    panel.append(title,list);
-    return panel;
-  }
-
-  if(type==="links"){
-    panel.id="links";
-
-    const title=document.createElement("h2");
-    title.className="section-title";
-    title.textContent=section.title||"LINKS";
-
-    const list=document.createElement("ul");
-    list.className="side-links";
-
-    (s.links||[]).forEach(link=>{
-      const li=document.createElement("li");
-      const a=document.createElement("a");
-
-      a.textContent=link.name+" ↗";
-      a.href=link.url;
-
-      if(/^https?:\/\//i.test(link.url)){
-        a.target="_blank";
-        a.rel="noopener noreferrer";
-      }
-
-      li.appendChild(a);
-      list.appendChild(li);
-    });
-
-    panel.append(title,list);
-    return panel;
-  }
-
-  if(type==="custom"){
-    const title=document.createElement("h2");
-    title.className="section-title";
-    title.textContent=section.title||"";
-
-    const content=document.createElement("div");
-    content.className="custom-content";
-    content.textContent=section.content||"";
-
-    panel.append(title,content);
-    return panel;
-  }
-
-  return null;
-}
-
-function updateNavigation(sections){
-  const nav=document.getElementById("navigation");
-  nav.innerHTML="";
-
-  const home=document.createElement("a");
-  home.href="/";
-  home.textContent="HOME";
-  nav.appendChild(home);
-
-  sections.forEach(section=>{
-    if(!["about","gallery","links"].includes(section.type))return;
-
-    const a=document.createElement("a");
-    a.href="#"+section.type;
-    a.textContent=section.type.toUpperCase();
-    nav.appendChild(a);
   });
 }
 
-function openViewer(src){
-  document.getElementById("viewerImage").src=src;
-  document.getElementById("viewer").style.display="flex";
+function startDrag(event, photo, element) {
+  if (event.button !== 0) return;
+
+  event.preventDefault();
+  selectedPhoto = photo.id;
+
+  const startX = event.clientX;
+  const startY = event.clientY;
+  const startLeft = parseFloat(element.style.left);
+  const startTop = parseFloat(element.style.top);
+
+  element.style.zIndex = ++topZ;
+  photo.z = topZ;
+
+  const move = e => {
+    const dx = (e.clientX - startX) / board.clientWidth * 100;
+    const dy = (e.clientY - startY) / board.clientHeight * 100;
+
+    photo.x = startLeft + dx;
+    photo.y = startTop + dy;
+
+    element.style.left = photo.x + "%";
+    element.style.top = photo.y + "%";
+  };
+
+  const end = () => {
+    window.removeEventListener("pointermove", move);
+    window.removeEventListener("pointerup", end);
+    scheduleSave();
+  };
+
+  window.addEventListener("pointermove", move);
+  window.addEventListener("pointerup", end);
 }
 
-function closeViewer(){
-  document.getElementById("viewer").style.display="none";
+function startResize(event, photo, element) {
+  event.preventDefault();
+  event.stopPropagation();
+
+  const startX = event.clientX;
+  const startWidth = element.offsetWidth;
+
+  const move = e => {
+    const newWidth = Math.max(
+      80,
+      Math.min(1000, startWidth + e.clientX - startX)
+    );
+
+    photo.width = newWidth;
+    element.style.width = newWidth + "px";
+  };
+
+  const end = () => {
+    window.removeEventListener("pointermove", move);
+    window.removeEventListener("pointerup", end);
+    scheduleSave();
+  };
+
+  window.addEventListener("pointermove", move);
+  window.addEventListener("pointerup", end);
 }
 
-loadHomepage();
+function scheduleSave() {
+  if (!isAdmin) return;
+
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveLayout, 500);
+}
+
+async function saveLayout() {
+  if (!isAdmin) return;
+
+  try {
+    await request("/api/admin/layout", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ photos })
+    });
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+function rotateSelected() {
+  if (!isAdmin || !selectedPhoto) return;
+
+  const photo = photos.find(p => p.id === selectedPhoto);
+  if (!photo) return;
+
+  photo.rotation = (photo.rotation || 0) + 15;
+  renderPhotos();
+  scheduleSave();
+}
+
+function changeLayer(direction) {
+  if (!isAdmin || !selectedPhoto) return;
+
+  const photo = photos.find(p => p.id === selectedPhoto);
+  if (!photo) return;
+
+  photo.z = Math.max(1, (photo.z || 1) + direction);
+  topZ = Math.max(topZ, photo.z);
+
+  renderPhotos();
+  scheduleSave();
+}
+
+async function deleteSelected() {
+  if (!isAdmin || !selectedPhoto) return;
+
+  if (!confirm("이 사진을 삭제할까요?")) return;
+
+  try {
+    await request("/api/admin/photos/" + encodeURIComponent(selectedPhoto), {
+      method: "DELETE"
+    });
+
+    photos = photos.filter(p => p.id !== selectedPhoto);
+    selectedPhoto = null;
+    renderPhotos();
+  } catch (error) {
+    alert(error.message);
+  }
+}
+
+document.getElementById("photoInput").addEventListener("change", async event => {
+  if (!isAdmin || !event.target.files.length) return;
+
+  const form = new FormData();
+
+  for (const file of event.target.files) {
+    form.append("photos", file);
+  }
+
+  try {
+    await request("/api/admin/photos", {
+      method: "POST",
+      body: form
+    });
+
+    await loadData();
+  } catch (error) {
+    alert(error.message);
+  }
+
+  event.target.value = "";
+});
+
+document.getElementById("backgroundInput").addEventListener("change", async event => {
+  if (!isAdmin || !event.target.files.length) return;
+
+  const form = new FormData();
+  form.append("background", event.target.files[0]);
+
+  try {
+    await request("/api/admin/background", {
+      method: "POST",
+      body: form
+    });
+
+    await loadData();
+  } catch (error) {
+    alert(error.message);
+  }
+
+  event.target.value = "";
+});
+
+function chooseColor() {
+  if (isAdmin) document.getElementById("colorInput").click();
+}
+
+document.getElementById("colorInput").addEventListener("change", async event => {
+  try {
+    await request("/api/admin/background-color", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ color: event.target.value })
+    });
+
+    await loadData();
+  } catch (error) {
+    alert(error.message);
+  }
+});
+
+async function resetBackground() {
+  if (!isAdmin) return;
+
+  try {
+    await request("/api/admin/background", { method: "DELETE" });
+    await loadData();
+  } catch (error) {
+    alert(error.message);
+  }
+}
+
+// 방문자 업로드 모달
+const modal = document.getElementById("uploadModal");
+
+document.getElementById("uploadButton").addEventListener("click", () => {
+  modal.classList.add("open");
+});
+
+document.getElementById("closeModal").addEventListener("click", () => {
+  modal.classList.remove("open");
+});
+
+document.getElementById("sendPhotos").addEventListener("click", async () => {
+  const password = document.getElementById("visitorPassword").value;
+  const files = document.getElementById("visitorFiles").files;
+  const status = document.getElementById("uploadStatus");
+
+  if (!password) {
+    status.textContent = "비밀번호를 입력해 주세요.";
+    return;
+  }
+
+  if (!files.length) {
+    status.textContent = "사진을 선택해 주세요.";
+    return;
+  }
+
+  const form = new FormData();
+  form.append("password", password);
+
+  for (const file of files) {
+    form.append("photos", file);
+  }
+
+  status.textContent = "사진을 올리는 중입니다.";
+
+  try {
+    const result = await request("/api/upload", {
+      method: "POST",
+      body: form
+    });
+
+    status.textContent = result.count + "장의 사진을 올렸습니다.";
+
+    document.getElementById("visitorPassword").value = "";
+    document.getElementById("visitorFiles").value = "";
+
+    await loadData();
+
+    setTimeout(() => {
+      modal.classList.remove("open");
+      status.textContent = "";
+    }, 1200);
+
+  } catch (error) {
+    status.textContent = error.message;
+  }
+});
+
+loadData().catch(error => {
+  console.error(error);
+  alert("페이지를 불러오지 못했습니다.");
+});
 </script>
 
 </body>
 </html>
+
 
 
